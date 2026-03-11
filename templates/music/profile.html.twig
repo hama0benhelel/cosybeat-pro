@@ -1,0 +1,490 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <style>
+        /* Variables CSS */
+        :root {
+            --primary-color: #6c5ce7;
+            --secondary-color: #a29bfe;
+            --dark-color: #2d3436;
+            --light-color: #f5f6fa;
+            --accent-color: #fd79a8;
+            --success-color: #00b894;
+            --text-color: #2d3436;
+            --text-light: #636e72;
+        }
+
+        /* Base Styles */
+        .profile-container {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: var(--text-color);
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Header Styles */
+        .profile-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(108, 92, 231, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .profile-avatar:hover {
+            transform: scale(1.05) rotate(5deg);
+        }
+
+        .profile-header h1 {
+            font-size: 2.5rem;
+            margin: 0.5rem 0;
+            background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+
+        .profile-header p {
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        /* Card Styles */
+        .profile-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .profile-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-card h2 {
+            font-size: 1.5rem;
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .info-item {
+            display: flex;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .info-item span {
+            font-weight: 600;
+            min-width: 120px;
+            color: var(--text-light);
+        }
+
+        .info-item p {
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        /* Library Header */
+        .library-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 3rem 0 1.5rem;
+        }
+
+        .library-title {
+            font-size: 1.75rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--primary-color);
+        }
+
+        .badge {
+            background: linear-gradient(to right, var(--accent-color), var(--primary-color));
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .see-all {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            transition: color 0.3s ease;
+        }
+
+        .see-all:hover {
+            color: var(--accent-color);
+        }
+
+        /* Tracks List */
+        .tracks-list {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .track-row {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            transition: background-color 0.3s ease;
+            position: relative;
+        }
+
+        .track-row:hover {
+            background-color: rgba(108, 92, 231, 0.03);
+        }
+
+        .track-row:last-child {
+            border-bottom: none;
+        }
+
+        .track-number {
+            width: 40px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .track-main {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            gap: 1rem;
+            overflow: hidden;
+        }
+
+        .track-artwork-sm {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .track-artwork-sm img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .track-details {
+            overflow: hidden;
+        }
+
+        .track-title {
+            margin: 0;
+            font-size: 1rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-title a {
+            color: var(--text-color);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .track-title a:hover {
+            color: var(--primary-color);
+        }
+
+        .track-artist {
+            margin: 0.25rem 0 0;
+            font-size: 0.875rem;
+            color: var(--text-light);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-duration {
+            width: 80px;
+            text-align: right;
+            color: var(--text-light);
+            font-size: 0.875rem;
+        }
+
+        .track-popularity, .track-menu {
+            width: 40px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .like-btn-sm {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+
+        .like-btn-sm:hover {
+            color: var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        .like-btn-sm[data-liked="true"] {
+            color: var(--accent-color);
+        }
+
+        .menu-btn {
+            background: black;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: color 0.3s ease;
+        }
+
+        .menu-btn:hover {
+            color: var(--primary-color);
+        }
+
+        /* Dropdown menu */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: white;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px rgba(0,0,0,0.1);
+            z-index: 1;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .dropdown-item {
+            width: 100%;
+            padding: 10px 16px;
+            text-align: left;
+            border: none;
+            background: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-color);
+            font-size: 14px;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .delete-btn {
+            color: #ff6b6b;
+        }
+
+        .delete-btn:hover {
+            background-color: #fff5f5 !important;
+        }
+
+        /* Bouton de menu */
+        .menu-btn {
+            background: none ;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 5px;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .menu-btn:hover {
+            background-color: rgba(0,0,0,0.05);
+            color: var(--primary-color);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .track-row {
+            animation: fadeIn 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        .track-row:nth-child(1) { animation-delay: 0.1s; }
+        .track-row:nth-child(2) { animation-delay: 0.2s; }
+        .track-row:nth-child(3) { animation-delay: 0.3s; }
+        .track-row:nth-child(4) { animation-delay: 0.4s; }
+        .track-row:nth-child(5) { animation-delay: 0.5s; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .profile-avatar {
+                width: 100px;
+                height: 100px;
+                font-size: 2.5rem;
+            }
+
+            .profile-header h1 {
+                font-size: 2rem;
+            }
+
+            .track-main {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .track-artist {
+                margin-top: 0;
+            }
+
+            .track-duration, .track-popularity, .track-menu {
+                display: none;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <header>
+        <meta name="theme-color" content="#6c5ce7">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </header>
+    <div class="profile-container">
+        <div class="profile-header">
+            <div class="profile-avatar">
+                {{ app.user.username|first|upper }}
+            </div>
+            <h1>{{ app.user.username }}</h1>
+            {% if app.user.createdAt is defined %}
+                <p>Member since {{ app.user.createdAt|date('M Y') }}</p>
+            {% endif %}
+        </div>
+
+        <div class="profile-content">
+
+            <div class="profile-card">
+                <h2><i class="fas fa-user"></i> Personal Information</h2>
+                <div class="info-item">
+                    <span>Email:</span>
+                    <p>{{ app.user.email }}</p>
+                </div>
+            </div>
+
+
+
+            <div class="library-header">
+                <h2 class="library-title">
+                    <i class="fas fa-users"></i> Your music Vibes
+                    <span class="badge">{{ recentSongs|length }} new tracks</span>
+                </h2>
+
+            </div>
+
+            <div class="tracks-list">
+                {% for song in recentSongs %}
+                    <div class="track-row"
+                         data-audio="{{ asset('uploads/audio/' ~ song.audioPath) }}"
+                         data-id="{{ song.id }}">
+                        <div class="track-number">{{ loop.index }}</div>
+                        <div class="track-main">
+                            <div class="track-artwork-sm">
+                                <img src="{{ asset('uploads/covers/' ~ song.coverPath) }}" alt="{{ song.title }}">
+                            </div>
+                            <div class="track-details">
+                                <h3 class="track-title">
+                                    <a href="{{ path('app_song_view', { id: song.id }) }}" class="song-link">
+                                        {{ song.title }}
+                                    </a>
+                                </h3>
+                                <p class="track-artist">{{ song.artist }} • {{ song.user.username }}</p>
+                            </div>
+                        </div>
+                        <div class="track-duration">{{ song.duration }}</div>
+                        <div class="track-popularity">
+                            <button class="like-btn-sm" data-liked="false">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <div class="track-menu">
+                            {% if app.user and song.user.id == app.user.id %}
+                                <div class="dropdown">
+                                    <button class="menu-btn"><i class="fas fa-ellipsis-h"></i> </button>
+                                    <div class="dropdown-content">
+                                        <form method="post"
+                                              action="{{ path('app_song_delete', { id: song.id }) }}"
+                                              onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette musique?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ song.id) }}" >
+                                            <button type="submit" class="dropdown-item delete-btn">
+                                                <i class="fas fa-trash-alt"></i> Supprimer
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

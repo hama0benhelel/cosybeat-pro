@@ -1,0 +1,514 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Upload Music{% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+
+    <style>
+        /* Base Styles */
+        :root {
+            --primary-color: #6c5ce7;
+            --secondary-color: #fe9bd0;
+            --dark-color: #2d3436;
+            --light-color: #f5f6fa;
+            --success-color: #002bb8;
+            --error-color: #d63031;
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.18);
+        }
+
+        body {
+            background: linear-gradient(135deg, #ea6689 0%, #3f20b0 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--light-color);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            background-attachment: fixed;
+        }
+        /* Container Styles */
+        .container {
+            padding: 2rem;
+        }
+
+        .upload-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 2.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .upload-container:hover {
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .upload-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-weight: 600;
+            color: white;
+            position: relative;
+        }
+
+        .upload-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: var(--secondary-color);
+            margin: 0.5rem auto 0;
+            border-radius: 3px;
+        }
+
+        /* Form Group Styles */
+        .form-group {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .floating-label input,
+        .floating-label textarea {
+            width: 100%;
+            padding: 1rem 0;
+            font-size: 1rem;
+            color: white;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .floating-label input:focus,
+        .floating-label textarea:focus {
+            border-bottom-color: var(--secondary-color);
+        }
+
+        .floating-label label {
+            position: absolute;
+            top: 1rem;
+            left: 0;
+            color: rgba(255, 255, 255, 0.7);
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .floating-label input:focus ~ label,
+        .floating-label input:not(:placeholder-shown) ~ label,
+        .floating-label textarea:focus ~ label,
+        .floating-label textarea:not(:placeholder-shown) ~ label {
+            top: -0.5rem;
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+        }
+
+        .underline {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--secondary-color);
+            transition: width 0.3s ease;
+        }
+
+        .floating-label input:focus ~ .underline,
+        .floating-label textarea:focus ~ .underline {
+            width: 100%;
+        }
+
+        /* File Upload Styles */
+        .file-upload-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .drag-drop-box {
+            background: var(--glass-bg);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .drag-drop-box:hover {
+            border-color: var(--secondary-color);
+            transform: translateY(-3px);
+        }
+
+        .drag-drop-box.active {
+            border-color: var(--primary-color);
+            background: rgba(108, 92, 231, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .drag-drop-box:hover .upload-icon {
+            color: var(--secondary-color);
+            transform: scale(1.1);
+        }
+
+        .file-info {
+            font-size: 0.9rem;
+            margin: 0.5rem 0;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .browse-btn {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            color: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 0.5rem;
+        }
+
+        .browse-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Cover Preview */
+        .cover-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 8px;
+            margin: 0 auto 1rem;
+            overflow: hidden;
+            display: none;
+        }
+
+        .cover-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-top: 1rem;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0;
+            background: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+
+        /* Privacy Toggle */
+        .privacy-toggle {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .toggle-text {
+            margin-left: 0.5rem;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .toggle-slider {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            transition: all 0.3s ease;
+            margin-left: 0.5rem;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="checkbox"]:checked + .toggle-slider {
+            background: var(--primary-color);
+        }
+
+        input[type="checkbox"]:checked + .toggle-slider::before {
+            transform: translateX(26px);
+        }
+
+        .tooltip {
+            margin-left: 0.5rem;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: help;
+        }
+
+        /* Upload Button */
+        .upload-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .upload-btn:hover {
+            background: #5a4bd4;
+            transform: translateY(-2px);
+        }
+
+        .upload-btn:active {
+            transform: translateY(0);
+        }
+
+        .upload-btn i {
+            margin-right: 0.5rem;
+        }
+
+        .pulse-on-hover:hover {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(108, 92, 231, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(108, 92, 231, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(108, 92, 231, 0);
+            }
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 0.5rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Form Errors */
+        .form-errors {
+            color: var(--error-color);
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .file-upload-group {
+                grid-template-columns: 1fr;
+            }
+
+            .upload-container {
+                padding: 1.5rem;
+            }
+        }
+
+        /* Hide default checkbox */
+        input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+    </style>
+{% endblock %}
+{% block body %}
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="upload-container glassmorphism-card">
+                    <h2 class="upload-title">Share Your Music</h2>
+
+                    {{ form_start(form, {'attr': {'id': 'uploadForm', 'class': 'upload-form', 'enctype': 'multipart/form-data'}}) }}
+
+                    <!-- Song Metadata -->
+                    <div class="form-group floating-label">
+                        {{ form_widget(form.title) }}
+                        {{ form_label(form.title) }}
+                        <div class="underline"></div>
+                        {{ form_errors(form.title) }}
+                    </div>
+
+                    <div class="form-group floating-label">
+                        {{ form_widget(form.artist) }}
+                        {{ form_label(form.artist) }}
+                        <div class="underline"></div>
+                        {{ form_errors(form.artist) }}
+                    </div>
+
+                    <!-- Drag & Drop File Uploads -->
+                    <div class="file-upload-group">
+                        <div class="drag-drop-box" id="audioDropZone">
+                            <i class="fas fa-music upload-icon"></i>
+                            <div class="file-info" id="audioFileInfo">No audio selected</div>
+                            {{ form_widget(form.audioFile, {'attr': {'class': 'd-none'}}) }}
+                            <label for="{{ form.audioFile.vars.id }}" class="browse-btn">Browse Files</label>
+                            <div class="progress-bar" id="audioProgress">
+                                <div class="progress-fill"></div>
+                            </div>
+                            {{ form_errors(form.audioFile) }}
+                        </div>
+
+                        <div class="drag-drop-box" id="coverDropZone">
+                            <i class="fas fa-image upload-icon"></i>
+                            <div class="cover-preview" id="coverPreview"></div>
+                            <div class="file-info" id="coverFileInfo">No cover selected</div>
+                            {{ form_widget(form.coverFile, {'attr': {'class': 'd-none'}}) }}
+                            <label for="{{ form.coverFile.vars.id }}" class="browse-btn">Browse Images</label>
+                            {{ form_errors(form.coverFile) }}
+                        </div>
+                    </div>
+
+                    <!-- Privacy Toggle -->
+                    <div class="form-group privacy-toggle">
+                        <label class="toggle-label">
+                            {{ form_widget(form.isPublic) }}
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-text">Make Public</span>
+                        </label>
+                        <span class="tooltip" data-tooltip="Public songs can be discovered by all users">
+                            <i class="fas fa-info-circle"></i>
+                        </span>
+                    </div>
+
+                    <button type="submit" class="upload-btn pulse-on-hover">
+                        <i class="fas fa-cloud-upload-alt"></i> Upload Song
+                        <div class="loading-spinner" id="loadingSpinner"></div>
+                    </button>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Prévisualisation des fichiers audio
+            const audioInput = document.getElementById('{{ form.audioFile.vars.id }}');
+            const audioFileInfo = document.getElementById('audioFileInfo');
+            const audioDropZone = document.getElementById('audioDropZone');
+
+            audioInput.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    const file = this.files[0];
+                    audioFileInfo.textContent = file.name;
+                    audioDropZone.classList.add('has-file');
+                }
+            });
+
+            // Prévisualisation des images de couverture
+            const coverInput = document.getElementById('{{ form.coverFile.vars.id }}');
+            const coverFileInfo = document.getElementById('coverFileInfo');
+            const coverPreview = document.getElementById('coverPreview');
+            const coverDropZone = document.getElementById('coverDropZone');
+
+            coverInput.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    const file = this.files[0];
+                    coverFileInfo.textContent = file.name;
+
+                    // Créer une URL pour l'aperçu de l'image
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        coverPreview.innerHTML = `<img src="${e.target.result}" alt="Cover Preview">`;
+                        coverDropZone.classList.add('has-file');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Gestion du drag & drop
+            [audioDropZone, coverDropZone].forEach(dropZone => {
+                dropZone.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.classList.add('dragover');
+                });
+
+                dropZone.addEventListener('dragleave', function() {
+                    this.classList.remove('dragover');
+                });
+
+                dropZone.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('dragover');
+
+                    const input = this === audioDropZone ? audioInput : coverInput;
+                    const files = e.dataTransfer.files;
+
+                    if (files.length) {
+                        input.files = files;
+                        const event = new Event('change', { bubbles: true });
+                        input.dispatchEvent(event);
+                    }
+                });
+            });
+
+            // Animation du bouton de soumission
+            const form = document.getElementById('uploadForm');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+
+            form.addEventListener('submit', function() {
+                loadingSpinner.style.display = 'inline-block';
+            });
+        });
+    </script>
+{% endblock %}

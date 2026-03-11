@@ -1,0 +1,16 @@
+# see https://symfony.com/doc/current/reference/configuration/framework.html
+framework:
+    secret: '%env(APP_SECRET)%'
+    csrf_protection: true       # ✅ This must be here
+    session: true
+
+
+when@test:
+    framework:
+        csrf_protection: true
+
+        test: true
+        session:
+            handler_id: null
+            cookie_secure: auto
+            storage_factory_id: session.storage.factory.mock_file

@@ -1,0 +1,15 @@
+parameters:
+    audio_directory: '%env(resolve:AUDIO_DIRECTORY)%'
+    cover_directory: '%env(resolve:COVER_DIRECTORY)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
